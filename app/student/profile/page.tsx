@@ -315,6 +315,7 @@ export default function ProfilePage() {
     { value: 'PHD', label: 'PhD' },
     { value: 'MSC', label: 'M.Sc' },
     { value: 'MA', label: 'M.A' },
+    { value: 'MBA', label: 'MBA' },
     { value: 'OTHER', label: 'Other' },
   ];
 

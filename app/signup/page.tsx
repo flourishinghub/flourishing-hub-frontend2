@@ -10,11 +10,11 @@ import toast from 'react-hot-toast';
 import Logo from '@/components/Logo';
 import { safeNextPath, withNext } from '@/lib/nextPath';
 
-const PROGRAMMES: Programme[] = ['BTech', 'B.Des', 'BS', 'MTech', 'PhD', 'MSc', 'Staff', 'Dual Degree'];
+const PROGRAMMES: Programme[] = ['BTech', 'B.Des', 'BS', 'MTech', 'PhD', 'MSc', 'MBA', 'Staff', 'Dual Degree'];
 // Explicit mapping — backend Programme enum values don't always match
 // `toUpperCase()` of the label (e.g. "Dual Degree" -> "DUAL_DEGREE", not "DUAL DEGREE").
 const PROGRAMME_API_VALUE: Record<string, string> = {
-  BTech: 'BTECH', 'B.Des': 'BDES', BS: 'BS', MTech: 'MTECH', PhD: 'PHD', MSc: 'MSC', 'Dual Degree': 'DUAL_DEGREE',
+  BTech: 'BTECH', 'B.Des': 'BDES', BS: 'BS', MTech: 'MTECH', PhD: 'PHD', MSc: 'MSC', MBA: 'MBA', 'Dual Degree': 'DUAL_DEGREE',
 };
 const DEPARTMENTS = [
   'Computer Science & Engineering', 'Electrical Engineering', 'Mechanical Engineering',
