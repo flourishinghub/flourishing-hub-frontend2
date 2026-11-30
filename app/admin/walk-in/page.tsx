@@ -8,6 +8,8 @@ import { apiCall } from '@/lib/api';
 const PROGRAMS = [
   { code: 'recharge-zone', label: 'Recharge Zone' },
   { code: 'recharge-zone-test', label: 'Recharge Zone (TEST)' },
+  { code: 'art-therapy', label: 'Art Therapy Stall' },
+  { code: 'art-therapy-test', label: 'Art Therapy Stall (TEST)' },
 ];
 
 export default function WalkInAdminPage() {
