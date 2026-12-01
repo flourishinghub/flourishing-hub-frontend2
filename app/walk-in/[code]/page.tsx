@@ -11,7 +11,7 @@ import { useParams } from 'next/navigation';
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 type Program = {
-  code: string; title: string; subtitle?: string; googleClientId: string;
+  code: string; title: string; subtitle?: string; feedbackUrl?: string | null; googleClientId: string;
   open: boolean; ended: boolean;
   today?: { date: string; from: string; to: string } | null;
   next?: { date: string; from: string; to: string } | null;
@@ -122,7 +122,24 @@ export default function WalkInPage() {
                 {result.alreadyCheckedIn ? 'You are already checked in today' : "You're checked in!"}
               </p>
               <p className="text-sm text-white/60 break-all">{result.email}</p>
-              <p className="text-sm text-white/50">Enjoy the {program?.title}.</p>
+              <p className="text-sm text-white/50">
+                {result.alreadyCheckedIn ? `Thank you for visiting the ${program?.title}!` : `Enjoy the ${program?.title}.`}
+              </p>
+              {program?.feedbackUrl && (
+                <>
+                  <a
+                    href={program.feedbackUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-2 inline-block rounded-full px-6 py-3 font-semibold text-white ${result.alreadyCheckedIn ? 'bg-emerald-500 text-base' : 'bg-white/10 text-sm'}`}
+                  >
+                    📝 Give Feedback
+                  </a>
+                  {!result.alreadyCheckedIn && (
+                    <p className="text-xs text-white/40">Before you leave, scan the QR again (or tap this button) to share your feedback.</p>
+                  )}
+                </>
+              )}
             </>
           )}
         </div>
