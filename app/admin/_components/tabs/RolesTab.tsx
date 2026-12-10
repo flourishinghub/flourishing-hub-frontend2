@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Download, FileSpreadsheet, Filter, Search, Shield } from 'lucide-react';
 import type { MemberDirectory, UserRole } from '@/types';
 
-const ROLES: UserRole[] = ['student', 'instructor', 'admin', 'volunteer', 'associate-instructor'];
+const ROLES: UserRole[] = ['student', 'instructor', 'admin', 'volunteer', 'associate-instructor', 'staff'];
 
 interface FilterState {
   role: string;

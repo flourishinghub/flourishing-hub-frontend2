@@ -3,14 +3,21 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Mail, Lock, User, Hash, Building, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Hash, Building, ArrowRight, ArrowLeft, GraduationCap, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import type { Programme } from '@/types';
 import toast from 'react-hot-toast';
 import Logo from '@/components/Logo';
 import { safeNextPath, withNext } from '@/lib/nextPath';
 
-const PROGRAMMES: Programme[] = ['BTech', 'B.Des', 'BS', 'MTech', 'PhD', 'MSc', 'MBA', 'Staff', 'Dual Degree'];
+// Staff sign up through the separate Staff option below, not as a programme.
+const PROGRAMMES: Programme[] = ['BTech', 'B.Des', 'BS', 'MTech', 'PhD', 'MSc', 'MBA', 'Dual Degree'];
+// Staff option (office / non-teaching staff, Dec 2026). Values must match the
+// backend's STAFF_GENDERS / STAFF_WORK_EXPERIENCE (validators/auth.validation.js).
+const STAFF_DEPARTMENTS = ['ESE Dept', 'Other'];
+const GENDERS = ['Male', 'Female', 'Other'];
+const WORK_EXPERIENCE = ['0-5 yrs', '5-10 yrs', '10-20 yrs', 'More than 20 yrs'];
+type AccountType = '' | 'student' | 'staff';
 // Explicit mapping — backend Programme enum values don't always match
 // `toUpperCase()` of the label (e.g. "Dual Degree" -> "DUAL_DEGREE", not "DUAL DEGREE").
 const PROGRAMME_API_VALUE: Record<string, string> = {
@@ -41,10 +48,14 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
+  const [accountType, setAccountType] = useState<AccountType>('');
+  const isStaff = accountType === 'staff';
   const [form, setForm] = useState({
     name: '', rollNo: '',
     programme: '' as Programme | '',
     department: '', email: '', password: '', confirmPassword: '',
+    // Staff-only fields
+    otherDepartment: '', gender: '', workExperience: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -56,9 +67,16 @@ export default function SignupPage() {
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.rollNo.trim()) e.rollNo = 'Roll No / Emp ID is required';
-    if (!form.programme) e.programme = 'Programme is required';
-    if (!form.department) e.department = 'Department is required';
+    if (isStaff) {
+      if (!form.department) e.department = 'Department is required';
+      else if (form.department === 'Other' && form.otherDepartment.trim().length < 2) e.otherDepartment = 'Please enter your department';
+      if (!form.gender) e.gender = 'Gender is required';
+      if (!form.workExperience) e.workExperience = 'Work experience is required';
+    } else {
+      if (!form.rollNo.trim()) e.rollNo = 'Roll No is required';
+      if (!form.programme) e.programme = 'Programme is required';
+      if (!form.department) e.department = 'Department is required';
+    }
     if (!form.email.trim()) e.email = 'Email is required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Invalid email format';
     // Both IITB and non-IITB emails are allowed
@@ -82,12 +100,24 @@ export default function SignupPage() {
     
     try {
       // Prepare data for backend API
-      const requestData = {
+      const requestData = isStaff ? {
         name: form.name,
         email: form.email,
         password: form.password,
-        role: form.programme === 'Staff' ? 'INSTRUCTOR' : 'STUDENT',
-        studentProfile: form.programme !== 'Staff' ? {
+        role: 'STAFF',
+        staffProfile: {
+          memberType: 'Staff',
+          department: form.department === 'Other' ? form.otherDepartment.trim() : form.department,
+          gender: form.gender,
+          workExperience: form.workExperience,
+          ...(form.rollNo.trim() ? { employeeId: form.rollNo.trim() } : {}),
+        },
+      } : {
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        role: 'STUDENT',
+        studentProfile: {
           rollNumber: form.rollNo,
           department: form.department,
           // Year/batch are no longer collected at signup — the admin's
@@ -95,11 +125,7 @@ export default function SignupPage() {
           // number/email (see autoAssignCohortOnSignup on the backend).
           yearOfStudy: 1,
           programme: PROGRAMME_API_VALUE[form.programme] || form.programme.toUpperCase(),
-        } : undefined,
-        instructorProfile: form.programme === 'Staff' ? {
-          department: form.department
-        } : undefined,
-        employeeId: form.programme === 'Staff' ? form.rollNo : undefined
+        },
       };
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
@@ -193,26 +219,106 @@ export default function SignupPage() {
           </div>
 
           <div className="flex items-center gap-3 mb-6">
-            <Link href="/login" className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
+            {accountType ? (
+              <button type="button" onClick={() => { setAccountType(''); setErrors({}); }}
+                className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            ) : (
+              <Link href="/login" className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+              </Link>
+            )}
             <div>
-              <h2 className="text-2xl font-bold text-white">Create Account</h2>
-              <p className="text-sm text-white/50">Fill in your IITB details</p>
+              <h2 className="text-2xl font-bold text-white">
+                {accountType === 'staff' ? 'Create Staff Account' : accountType === 'student' ? 'Create Student Account' : 'Create Account'}
+              </h2>
+              <p className="text-sm text-white/50">
+                {accountType ? 'Fill in your IITB details' : 'Are you signing up as a student or staff?'}
+              </p>
             </div>
           </div>
 
+          {!accountType ? (
+            <div className="grid grid-cols-2 gap-4">
+              {([
+                { type: 'student', label: 'Student', hint: 'IITB students', icon: GraduationCap },
+                { type: 'staff', label: 'Staff', hint: 'IITB office / non-teaching staff', icon: Briefcase },
+              ] as const).map(({ type, label, hint, icon: Icon }) => (
+                <motion.button key={type} type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}
+                  onClick={() => { setAccountType(type); setErrors({}); }}
+                  className="glass rounded-2xl p-6 flex flex-col items-center gap-3 border border-white/10 hover:border-primary/50 transition-colors">
+                  <div className="w-12 h-12 rounded-2xl bg-primary/15 flex items-center justify-center">
+                    <Icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <p className="text-base font-semibold text-white">{label}</p>
+                  <p className="text-xs text-white/40 text-center">{hint}</p>
+                </motion.button>
+              ))}
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <Field label="Full Name" icon={User} error={errors.name}>
                 <input value={form.name} onChange={(e) => set('name', e.target.value)}
                   placeholder="Your full name" className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" />
               </Field>
-              <Field label="Roll No / Emp ID" icon={Hash} error={errors.rollNo}>
+              <Field label={isStaff ? 'Employee ID (optional)' : 'Roll No'} icon={Hash} error={errors.rollNo}>
                 <input value={form.rollNo} onChange={(e) => set('rollNo', e.target.value)}
-                  placeholder="e.g. 23B030012" className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" />
+                  placeholder={isStaff ? 'e.g. 30001234' : 'e.g. 23B030012'} className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" />
               </Field>
             </div>
+
+            {isStaff ? (
+              <>
+                <div>
+                  <label className="text-xs font-medium text-white/60 mb-1.5 block">Member Type</label>
+                  <input value="Staff" readOnly disabled className="input-dark w-full px-3 py-3 rounded-xl text-sm opacity-70" />
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-white/60 mb-1.5 block">Department</label>
+                  <div className="relative">
+                    <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 z-10" />
+                    <select value={form.department} onChange={(e) => set('department', e.target.value)}
+                      className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm appearance-none">
+                      <option value="">Select department</option>
+                      {STAFF_DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </div>
+                  {errors.department && <p className="text-xs text-red-400 mt-1">{errors.department}</p>}
+                  {form.department === 'Other' && (
+                    <div className="mt-2">
+                      <input value={form.otherDepartment} onChange={(e) => set('otherDepartment', e.target.value)}
+                        placeholder="Enter your department" className="input-dark w-full px-3 py-3 rounded-xl text-sm" />
+                      {errors.otherDepartment && <p className="text-xs text-red-400 mt-1">{errors.otherDepartment}</p>}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-medium text-white/60 mb-1.5 block">Gender</label>
+                    <select value={form.gender} onChange={(e) => set('gender', e.target.value)}
+                      className="input-dark w-full px-3 py-3 rounded-xl text-sm appearance-none">
+                      <option value="">Select</option>
+                      {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
+                    </select>
+                    {errors.gender && <p className="text-xs text-red-400 mt-1">{errors.gender}</p>}
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-white/60 mb-1.5 block">Work Experience</label>
+                    <select value={form.workExperience} onChange={(e) => set('workExperience', e.target.value)}
+                      className="input-dark w-full px-3 py-3 rounded-xl text-sm appearance-none">
+                      <option value="">Select</option>
+                      {WORK_EXPERIENCE.map((w) => <option key={w} value={w}>{w}</option>)}
+                    </select>
+                    {errors.workExperience && <p className="text-xs text-red-400 mt-1">{errors.workExperience}</p>}
+                  </div>
+                </div>
+              </>
+            ) : (
+            <>
 
             <div>
               <label className="text-xs font-medium text-white/60 mb-1.5 block">Programme</label>
@@ -236,6 +342,8 @@ export default function SignupPage() {
               </div>
               {errors.department && <p className="text-xs text-red-400 mt-1">{errors.department}</p>}
             </div>
+            </>
+            )}
 
             <Field label="Email Address" icon={Mail} error={errors.email}>
               <input value={form.email} onChange={(e) => set('email', e.target.value)}
@@ -288,6 +396,7 @@ export default function SignupPage() {
               )}
             </motion.button>
           </form>
+          )}
 
           <div className="mt-6 text-center">
             <p className="text-sm text-white/50">

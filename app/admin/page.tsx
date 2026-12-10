@@ -145,7 +145,7 @@ const emptyForm: EventFormData = {
   quizId: null, quizApplicable: false, feedbackApplicable: false, feedbackFormId: null, ratingApplicable: true,
 };
 
-const ROLES: UserRole[] = ['student', 'instructor', 'admin', 'volunteer', 'associate-instructor'];
+const ROLES: UserRole[] = ['student', 'instructor', 'admin', 'volunteer', 'associate-instructor', 'staff'];
 
 // Frontend role values are lowercase/hyphenated; backend enum is uppercase/underscored
 const ROLE_TO_BACKEND: Record<UserRole, string> = {
@@ -154,6 +154,7 @@ const ROLE_TO_BACKEND: Record<UserRole, string> = {
   admin: 'ADMIN',
   volunteer: 'VOLUNTEER',
   'associate-instructor': 'ASSOCIATE_INSTRUCTOR',
+  staff: 'STAFF',
 };
 
 const statusColors: Record<EventStatus, string> = {

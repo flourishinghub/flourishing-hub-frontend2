@@ -49,6 +49,15 @@ const NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: 'Volunteer', href: '/volunteer#volunteer', icon: Heart },
     { label: 'History', href: '/volunteer#history', icon: History },
   ],
+  // Office / non-teaching staff: participant flow like students (no student
+  // courses / Wellness pages).
+  staff: [
+    { label: 'Home', href: '/home', icon: Sparkles },
+    { label: 'Dashboard', href: '/student', icon: LayoutDashboard },
+    { label: 'Events', href: '/student/events', icon: Calendar },
+    { label: 'Attendance', href: '/student#attendance', icon: CheckCircle },
+    { label: 'Profile', href: '/student/profile', icon: User },
+  ],
   'associate-instructor': [
     { label: 'Dashboard', href: '/associate-instructor', icon: LayoutDashboard },
     { label: 'My Events', href: '/associate-instructor#events', icon: Calendar },

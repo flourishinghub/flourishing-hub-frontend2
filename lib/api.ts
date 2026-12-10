@@ -198,6 +198,7 @@ export const transformUserData = (userData: any) => {
     department: userData?.studentProfile?.department || 
                userData?.instructorProfile?.department || 
                userData?.adminProfile?.department || 
+               userData?.staffProfile?.department ||
                'IIT Bombay',
     rollNo: userData?.studentProfile?.rollNumber,
     empId: userData?.adminProfile?.employeeId || userData?.employeeId,

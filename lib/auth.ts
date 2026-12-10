@@ -164,6 +164,7 @@ export function getRoleDashboardPath(role: UserRole): string {
     admin: '/admin',
     volunteer: '/volunteer',
     'associate-instructor': '/associate-instructor',
+    staff: '/student',
   };
   return map[role] ?? '/student';
 }

@@ -20,6 +20,10 @@ interface ProfileData {
   designation?: string;
   employeeId?: string;
   profileImageUrl?: string;
+  // Staff accounts (read-only here; set at signup)
+  memberType?: string;
+  gender?: string;
+  workExperience?: string;
 }
 
 export default function ProfilePage() {
@@ -72,7 +76,7 @@ export default function ProfilePage() {
           role: userData.role.toLowerCase(),
           rollNo: userData.studentProfile?.rollNumber,
           empId: userData.employeeId || userData.adminProfile?.employeeId,
-          department: userData.studentProfile?.department || userData.instructorProfile?.department,
+          department: userData.studentProfile?.department || userData.instructorProfile?.department || userData.staffProfile?.department,
           year: userData.studentProfile?.yearOfStudy,
           batch: userData.studentProfile?.cohort,
           programme: userData.studentProfile?.programme,
@@ -85,13 +89,16 @@ export default function ProfilePage() {
           email: userData.email || '',
           rollNumber: userData.studentProfile?.rollNumber || '',
           programme: userData.studentProfile?.programme || '',
-          department: userData.studentProfile?.department || userData.instructorProfile?.department || '',
+          department: userData.studentProfile?.department || userData.instructorProfile?.department || userData.staffProfile?.department || '',
           yearOfStudy: userData.studentProfile?.yearOfStudy || undefined,
           cohort: userData.studentProfile?.cohort || '',
           section: userData.studentProfile?.section || '',
           designation: userData.instructorProfile?.designation || '',
-          employeeId: userData.employeeId || userData.adminProfile?.employeeId || '',
+          employeeId: userData.employeeId || userData.adminProfile?.employeeId || userData.staffProfile?.employeeId || '',
           profileImageUrl: userData.profileImageUrl || '',
+          memberType: userData.staffProfile?.memberType || '',
+          gender: userData.staffProfile?.gender || '',
+          workExperience: userData.staffProfile?.workExperience || '',
         };
         setProfileData(loadedProfileData);
         setSavedProfileData(loadedProfileData);
@@ -192,7 +199,7 @@ export default function ProfilePage() {
           role: updatedUserData.role.toLowerCase(),
           rollNo: updatedUserData.studentProfile?.rollNumber,
           empId: updatedUserData.employeeId || updatedUserData.adminProfile?.employeeId,
-          department: updatedUserData.studentProfile?.department || updatedUserData.instructorProfile?.department,
+          department: updatedUserData.studentProfile?.department || updatedUserData.instructorProfile?.department || updatedUserData.staffProfile?.department,
           year: updatedUserData.studentProfile?.yearOfStudy,
           batch: updatedUserData.studentProfile?.cohort,
           programme: updatedUserData.studentProfile?.programme,
@@ -210,13 +217,16 @@ export default function ProfilePage() {
           email: updatedUserData.email || '',
           rollNumber: updatedUserData.studentProfile?.rollNumber || '',
           programme: updatedUserData.studentProfile?.programme || '',
-          department: updatedUserData.studentProfile?.department || updatedUserData.instructorProfile?.department || '',
+          department: updatedUserData.studentProfile?.department || updatedUserData.instructorProfile?.department || updatedUserData.staffProfile?.department || '',
           yearOfStudy: updatedUserData.studentProfile?.yearOfStudy || undefined,
           cohort: updatedUserData.studentProfile?.cohort || '',
           section: updatedUserData.studentProfile?.section || '',
           designation: updatedUserData.instructorProfile?.designation || '',
-          employeeId: updatedUserData.employeeId || updatedUserData.adminProfile?.employeeId || '',
+          employeeId: updatedUserData.employeeId || updatedUserData.adminProfile?.employeeId || updatedUserData.staffProfile?.employeeId || '',
           profileImageUrl: updatedUserData.profileImageUrl || '',
+          memberType: updatedUserData.staffProfile?.memberType || '',
+          gender: updatedUserData.staffProfile?.gender || '',
+          workExperience: updatedUserData.staffProfile?.workExperience || '',
         });
 
         setEditing(false);
@@ -436,6 +446,21 @@ export default function ProfilePage() {
                   <span className="text-white/50">Batch</span>
                   <span className="text-white font-medium">{profileData.cohort || 'N/A'}</span>
                 </div>
+              </>
+            )}
+            {user?.role === 'staff' && (
+              <>
+                {[
+                  ['Member Type', profileData.memberType],
+                  ['Employee ID', profileData.employeeId],
+                  ['Gender', profileData.gender],
+                  ['Work Experience', profileData.workExperience],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex items-center justify-between text-sm">
+                    <span className="text-white/50">{label}</span>
+                    <span className="text-white font-medium">{value || 'N/A'}</span>
+                  </div>
+                ))}
               </>
             )}
             {(user?.role === 'instructor' || user?.role === 'admin') && (

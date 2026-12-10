@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'instructor' | 'admin' | 'volunteer' | 'associate-instructor';
+export type UserRole = 'student' | 'instructor' | 'admin' | 'volunteer' | 'associate-instructor' | 'staff';
 
 export type Programme = 'BTech' | 'B.Des' | 'BS' | 'MTech' | 'PhD' | 'MSc' | 'MBA' | 'Staff' | 'Dual Degree';
 

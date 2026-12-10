@@ -259,6 +259,7 @@ export default function HomePage() {
     admin: 'Administrator',
     volunteer: 'Volunteer',
     'associate-instructor': 'Associate Instructor',
+    staff: 'Staff',
   }[user.role];
 
   const dashboardPath = getRolePath(user.role);
@@ -518,7 +519,7 @@ export default function HomePage() {
         </motion.div>
 
         {/* ─── Student: Portfolio & Registered Courses ─── */}
-        {user.role === 'student' && (
+        {(user.role === 'student' || user.role === 'staff') && (
           <>
             {/* Portfolio */}
             <div>
@@ -759,7 +760,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-3 shrink-0">
-                    {(user.role === 'student') && (
+                    {(user.role === 'student' || user.role === 'staff') && (
                       <>
                         <motion.button
                           whileTap={{ scale: 0.97 }}
@@ -852,7 +853,7 @@ export default function HomePage() {
                 >
                   <EventCard
                     event={event}
-                    onRegister={user.role === 'student' ? (eventId) => handleRegister(eventId, event.title) : undefined}
+                    onRegister={user.role === 'student' || user.role === 'staff' ? (eventId) => handleRegister(eventId, event.title) : undefined}
                     isRegistered={isRegisteredForEvent(event.id)}
                     showVolunteerButton={user.role === 'volunteer' && event.allowVolunteerSignup !== false && event.volunteersNeeded !== 0}
                     onVolunteer={user.role === 'volunteer' ? (eventId) => handleVolunteer(eventId, event.title) : undefined}

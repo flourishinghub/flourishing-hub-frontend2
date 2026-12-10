@@ -22,6 +22,7 @@ export function getRoleLabel(role: UserRole): string {
     admin: 'Administrator',
     volunteer: 'Volunteer',
     'associate-instructor': 'Associate Instructor',
+    staff: 'Staff',
   };
   return labels[role] ?? role;
 }
@@ -33,6 +34,7 @@ export function getRolePath(role: UserRole): string {
     admin: '/admin',
     volunteer: '/volunteer',
     'associate-instructor': '/associate-instructor',
+    staff: '/student',
   };
   return paths[role] ?? '/student';
 }
