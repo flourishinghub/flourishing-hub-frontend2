@@ -275,6 +275,8 @@ export interface AuthPayload {
   address?: string;
   dateOfBirth?: string;
   interests?: string;
+  // Staff accounts: 'Staff' or 'Faculty' (StaffProfile.memberType)
+  memberType?: string;
   iat: number;
 }
 

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Mail, Lock, User, Hash, Building, ArrowRight, ArrowLeft, GraduationCap, Briefcase } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Hash, Building, ArrowRight, ArrowLeft, GraduationCap, Briefcase, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import type { Programme } from '@/types';
 import toast from 'react-hot-toast';
@@ -12,12 +12,21 @@ import { safeNextPath, withNext } from '@/lib/nextPath';
 
 // Staff sign up through the separate Staff option below, not as a programme.
 const PROGRAMMES: Programme[] = ['BTech', 'B.Des', 'BS', 'MTech', 'PhD', 'MSc', 'MBA', 'Dual Degree'];
-// Staff option (office / non-teaching staff, Dec 2026). Values must match the
+// Staff / Faculty options (Dec 2026): both create a STAFF participant account,
+// told apart by memberType. Gender / work-experience values must match the
 // backend's STAFF_GENDERS / STAFF_WORK_EXPERIENCE (validators/auth.validation.js).
-const STAFF_DEPARTMENTS = ['ESE Dept', 'Other'];
+const STAFF_DEPARTMENTS = [
+  'ESE Dept',
+  'Aerospace Engineering', 'Biosciences & Bioengineering', 'Chemical Engineering', 'Chemistry',
+  'Civil Engineering', 'Computer Science & Engineering', 'Earth Sciences', 'Economics',
+  'Electrical Engineering', 'Energy Science & Engineering', 'Environmental Science & Engineering',
+  'Humanities & Social Sciences', 'Industrial Design Centre', 'Mathematics', 'Mechanical Engineering',
+  'Metallurgical Engineering & Materials Science', 'Physics', 'SJM School of Management',
+  'Student Wellness Center', 'Other',
+];
 const GENDERS = ['Male', 'Female', 'Other'];
 const WORK_EXPERIENCE = ['0-5 yrs', '5-10 yrs', '10-20 yrs', 'More than 20 yrs'];
-type AccountType = '' | 'student' | 'staff';
+type AccountType = '' | 'student' | 'staff' | 'faculty';
 // Explicit mapping — backend Programme enum values don't always match
 // `toUpperCase()` of the label (e.g. "Dual Degree" -> "DUAL_DEGREE", not "DUAL DEGREE").
 const PROGRAMME_API_VALUE: Record<string, string> = {
@@ -49,7 +58,9 @@ export default function SignupPage() {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const [accountType, setAccountType] = useState<AccountType>('');
-  const isStaff = accountType === 'staff';
+  // Faculty fill the same form as staff; only the member type differs.
+  const isStaff = accountType === 'staff' || accountType === 'faculty';
+  const memberType = accountType === 'faculty' ? 'Faculty' : 'Staff';
   const [form, setForm] = useState({
     name: '', rollNo: '',
     programme: '' as Programme | '',
@@ -109,7 +120,7 @@ export default function SignupPage() {
         password: form.password,
         role: 'STAFF',
         staffProfile: {
-          memberType: 'Staff',
+          memberType,
           department: form.department === 'Other' ? form.otherDepartment.trim() : form.department,
           gender: form.gender,
           workExperience: form.workExperience,
@@ -234,18 +245,19 @@ export default function SignupPage() {
             )}
             <div>
               <h2 className="text-2xl font-bold text-white">
-                {accountType === 'staff' ? 'Create Staff Account' : accountType === 'student' ? 'Create Student Account' : 'Create Account'}
+                {accountType ? `Create ${accountType === 'student' ? 'Student' : memberType} Account` : 'Create Account'}
               </h2>
               <p className="text-sm text-white/50">
-                {accountType ? 'Fill in your IITB details' : 'Are you signing up as a student or staff?'}
+                {accountType ? 'Fill in your IITB details' : 'Are you signing up as a student, faculty or staff?'}
               </p>
             </div>
           </div>
 
           {!accountType ? (
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {([
                 { type: 'student', label: 'Student', hint: 'IITB students', icon: GraduationCap },
+                { type: 'faculty', label: 'Faculty', hint: 'IITB faculty members', icon: BookOpen },
                 { type: 'staff', label: 'Staff', hint: 'IITB office / non-teaching staff', icon: Briefcase },
               ] as const).map(({ type, label, hint, icon: Icon }) => (
                 <motion.button key={type} type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}
@@ -276,7 +288,7 @@ export default function SignupPage() {
               <>
                 <div>
                   <label className="text-xs font-medium text-white/60 mb-1.5 block">Member Type</label>
-                  <input value="Staff" readOnly disabled className="input-dark w-full px-3 py-3 rounded-xl text-sm opacity-70" />
+                  <input value={memberType} readOnly disabled className="input-dark w-full px-3 py-3 rounded-xl text-sm opacity-70" />
                 </div>
 
                 <div>

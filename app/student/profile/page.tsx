@@ -427,7 +427,7 @@ export default function ProfilePage() {
             </div>
             <p className="text-[10px] text-white/30 mb-2">Hover photo to change</p>
             <h2 className="text-xl font-semibold text-white mb-1">{profileData.name || 'User'}</h2>
-            <p className="text-sm text-white/50 capitalize">{user?.role || 'User'}</p>
+            <p className="text-sm text-white/50 capitalize">{(user?.role === 'staff' && profileData.memberType) || user?.role || 'User'}</p>
             <p className="text-xs text-white/40 mt-1">{profileData.department || 'IIT Bombay'}</p>
           </div>
 

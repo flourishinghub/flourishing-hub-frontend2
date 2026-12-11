@@ -65,7 +65,9 @@ export default function HomePage() {
           department: userData?.studentProfile?.department || 
                      userData?.instructorProfile?.department || 
                      userData?.adminProfile?.department || 
+                     userData?.staffProfile?.department ||
                      'IIT Bombay',
+          memberType: userData?.staffProfile?.memberType,
           rollNo: userData?.studentProfile?.rollNumber,
           empId: userData?.adminProfile?.employeeId || userData?.employeeId,
           year: userData?.studentProfile?.yearOfStudy,
@@ -259,7 +261,7 @@ export default function HomePage() {
     admin: 'Administrator',
     volunteer: 'Volunteer',
     'associate-instructor': 'Associate Instructor',
-    staff: 'Staff',
+    staff: user.memberType || 'Staff',
   }[user.role];
 
   const dashboardPath = getRolePath(user.role);
