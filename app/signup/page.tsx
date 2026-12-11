@@ -68,6 +68,7 @@ export default function SignupPage() {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = 'Name is required';
     if (isStaff) {
+      if (!form.rollNo.trim()) e.rollNo = 'Employee ID is required';
       if (!form.department) e.department = 'Department is required';
       else if (form.department === 'Other' && form.otherDepartment.trim().length < 2) e.otherDepartment = 'Please enter your department';
       if (!form.gender) e.gender = 'Gender is required';
@@ -79,6 +80,8 @@ export default function SignupPage() {
     }
     if (!form.email.trim()) e.email = 'Email is required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Invalid email format';
+    // Staff sign up with their LDAP (@iitb.ac.in) email only.
+    else if (isStaff && !form.email.trim().toLowerCase().endsWith('@iitb.ac.in')) e.email = 'Use your LDAP email (@iitb.ac.in)';
     // Both IITB and non-IITB emails are allowed
     // IITB emails get OTP verification, non-IITB emails require admin approval
     
@@ -110,7 +113,7 @@ export default function SignupPage() {
           department: form.department === 'Other' ? form.otherDepartment.trim() : form.department,
           gender: form.gender,
           workExperience: form.workExperience,
-          ...(form.rollNo.trim() ? { employeeId: form.rollNo.trim() } : {}),
+          employeeId: form.rollNo.trim(),
         },
       } : {
         name: form.name,
@@ -263,7 +266,7 @@ export default function SignupPage() {
                 <input value={form.name} onChange={(e) => set('name', e.target.value)}
                   placeholder="Your full name" className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" />
               </Field>
-              <Field label={isStaff ? 'Employee ID (optional)' : 'Roll No'} icon={Hash} error={errors.rollNo}>
+              <Field label={isStaff ? 'Employee ID' : 'Roll No'} icon={Hash} error={errors.rollNo}>
                 <input value={form.rollNo} onChange={(e) => set('rollNo', e.target.value)}
                   placeholder={isStaff ? 'e.g. 30001234' : 'e.g. 23B030012'} className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" />
               </Field>
@@ -345,7 +348,7 @@ export default function SignupPage() {
             </>
             )}
 
-            <Field label="Email Address" icon={Mail} error={errors.email}>
+            <Field label={isStaff ? 'LDAP Email Address' : 'Email Address'} icon={Mail} error={errors.email}>
               <input value={form.email} onChange={(e) => set('email', e.target.value)}
                 type="email" placeholder="yourname@iitb.ac.in"
                 className="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" />
